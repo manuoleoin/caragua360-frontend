@@ -5,10 +5,12 @@ import { AuthProvider } from "./contexts/AuthContext";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
+import CriarContribuicao from "./pages/CriarContribuicao";
 import Destino from "./pages/Destino";
 import Detalhe from "./pages/Detalhe";
 import Eventos from "./pages/Eventos";
 import EventoDetalhe from "./pages/EventoDetalhe";
+import CriarEvento from "./pages/CriarEvento";
 import Preservacao from "./pages/Preservacao";
 import Login from "./pages/Login";
 import Cadastro from "./pages/Cadastro";
@@ -28,9 +30,11 @@ function App() {
           <Switch>
             <Route path="/" component={Home} />
             <Route path="/explore" component={Explore} />
+            <Route path="/explore/novo" component={CriarContribuicao} />
             <Route path="/destino/:id" component={Destino} />
             <Route path="/detalhe/:tipo/:id" component={Detalhe} />
             <Route path="/eventos" component={Eventos} />
+            <Route path="/eventos/novo" component={CriarEvento} />
             <Route path="/eventos/:id" component={EventoDetalhe} />
             <Route path="/preservacao" component={Preservacao} />
             <Route path="/login" component={Login} />

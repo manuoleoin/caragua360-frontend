@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { api } from "@/lib/api";
 import { Loader, Stars } from "@/components/ui-bits";
+import { useAuth } from "@/contexts/AuthContext";
 const CATEGORY_CARDS = [
   { key: "praias", label: "PRAIAS", image: "/images/cat-praias.jpg", description: "8 praias da orla central ao norte" },
   { key: "pontos", label: "PONTOS", image: "/images/cat-pontos.jpg", description: "Mirantes, museus e parques" },
@@ -30,6 +31,8 @@ function Explore() {
   const search = useSearch();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const { user } = useAuth();
+  const canCreate = user?.role === "ADMIN" || user?.role === "RESIDENT";
   const category = useMemo(() => new URLSearchParams(search).get("categoria"), [search]);
   useEffect(() => {
     let active = true;
@@ -62,6 +65,11 @@ function Explore() {
           <p className="eyebrow">Explore Caraguatatuba</p>
           <h1>QUAL SEU INTERESSE HOJE?</h1>
           <p>Escolha uma categoria para ver praias, pontos turísticos, atividades, restaurantes e hospedagens selecionadas na cidade.</p>
+          {canCreate ? <div className="form-actions" style={{ justifyContent: "center", marginTop: 18 }}>
+              <Link href="/explore/novo" className="btn btn--navy">
+                Novo Cadastro
+              </Link>
+            </div> : null}
         </div>
 
         <div className="category-grid">

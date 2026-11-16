@@ -337,6 +337,8 @@ function AdminContent() {
   const [tab, setTab] = useState("visao");
   const [stats, setStats] = useState(null);
   const [pending, setPending] = useState(null);
+  const [pendingEvents, setPendingEvents] = useState(null);
+  const [contributions, setContributions] = useState(null);
   const [suggestions, setSuggestions] = useState(null);
   const [balneability, setBalneability] = useState(null);
   const [users, setUsers] = useState(null);
@@ -344,15 +346,23 @@ function AdminContent() {
   const [error, setError] = useState(null);
   const load = useCallback(async () => {
     try {
-      const [statsResult, pendingResult, suggestionsResult, balneabilityResult, usersResult] = await Promise.all([
+      const [statsResult, pendingResult, suggestionsResult, balneabilityResult, usersResult, pendingEventsResult, contributionsResult] = await Promise.all([
         api.get("/admin/stats"),
         api.get("/admin/itineraries/pending"),
         api.get("/admin/suggestions?status=PENDING"),
         api.get("/admin/balneabilidade"),
-        api.get("/admin/users")
+        api.get("/admin/users"),
+        api.get("/admin/events/pending"),
+        api.get("/admin/contributions/pending")
       ]);
       setStats(statsResult.stats);
       setPending(pendingResult.itineraries);
+      setPendingEvents(pendingEventsResult.events);
+      setContributions([
+        ...contributionsResult.activities.map((item) => ({ ...item, type: "activity", typeLabel: "Atividade", meta: [item.location, item.schedule, item.priceInfo] })),
+        ...contributionsResult.restaurants.map((item) => ({ ...item, type: "restaurant", typeLabel: "Onde comer", meta: [item.cuisine, item.address, item.priceRange] })),
+        ...contributionsResult.accommodations.map((item) => ({ ...item, type: "accommodation", typeLabel: item.category, meta: [item.address, item.priceRange, item.contactPhone] }))
+      ].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)));
       setSuggestions(suggestionsResult.suggestions);
       setBalneability(balneabilityResult);
       setUsers(usersResult.users);
@@ -381,6 +391,41 @@ function AdminContent() {
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel rejeitar.");
+    }
+  }
+  async function approveEvent(id) {
+    try {
+      await api.patch(`/admin/events/${id}/approve`);
+      toast.success("Evento aprovado e publicado.");
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível aprovar.");
+    }
+  }
+  async function rejectEvent(id) {
+    const reason = window.prompt("Motivo da rejeição (o autor verá esta mensagem):");
+    if (!reason || reason.trim().length < 3) return;
+    try {
+      await api.patch(`/admin/events/${id}/reject`, { reason });
+      toast.success("Evento rejeitado.");
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível rejeitar.");
+    }
+  }
+  async function reviewContribution(item, action) {
+    let body;
+    if (action === "reject") {
+      const reason = window.prompt("Motivo da rejeição (o autor verá esta mensagem):");
+      if (!reason || reason.trim().length < 3) return;
+      body = { reason };
+    }
+    try {
+      await api.patch(`/admin/contributions/${item.type}/${item.id}/${action}`, body);
+      toast.success(action === "approve" ? "Cadastro aprovado e publicado." : "Cadastro rejeitado.");
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível analisar.");
     }
   }
   async function reviewSuggestion(id, action) {
@@ -424,6 +469,8 @@ function AdminContent() {
           {[
     ["visao", "Vis\xE3o geral"],
     ["roteiros", `Roteiros${stats?.pendingItineraries ? ` (${stats.pendingItineraries})` : ""}`],
+    ["eventos", `Eventos${stats?.pendingEvents ? ` (${stats.pendingEvents})` : ""}`],
+    ["colaboracoes", `Colaborações${stats?.pendingContributions ? ` (${stats.pendingContributions})` : ""}`],
     ["sugestoes", `Sugest\xF5es${stats?.pendingSuggestions ? ` (${stats.pendingSuggestions})` : ""}`],
     ["balneabilidade", "Balneabilidade"],
     ["conteudos", "Conte\xFAdos"],
@@ -451,6 +498,14 @@ function AdminContent() {
                 <div className="stat-card">
                   <div className="value">{stats.pendingSuggestions}</div>
                   <div className="label">sugestões pendentes</div>
+                </div>
+                <div className="stat-card">
+                  <div className="value">{stats.pendingEvents}</div>
+                  <div className="label">eventos em análise</div>
+                </div>
+                <div className="stat-card">
+                  <div className="value">{stats.pendingContributions}</div>
+                  <div className="label">colaborações em análise</div>
                 </div>
                 <div className="stat-card">
                   <div className="value">{stats.events}</div>
@@ -502,6 +557,76 @@ function AdminContent() {
                         </li>)}
                     </ul>
                   </div>)}
+              </div>)}
+          </div>}
+
+        {tab === "eventos" && <div>
+            {!pendingEvents ? <Loader /> : null}
+            {pendingEvents && pendingEvents.length === 0 ? <div className="empty-state">Nenhum evento aguardando análise.</div> : null}
+            {pendingEvents?.map((event) => <div key={event.id} className="admin-panel">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+                  <div>
+                    <h2 style={{ marginBottom: 4 }}>{event.name}</h2>
+                    <p className="muted" style={{ marginBottom: 6 }}>
+                      por {event.createdBy?.fullName ?? "usuário removido"} · enviado em {formatDate(event.createdAt)}
+                    </p>
+                    <p className="muted" style={{ marginBottom: 6 }}>
+                      {formatDate(event.startDate)}
+                      {event.endDate ? ` — ${formatDate(event.endDate)}` : ""}
+                      {event.time ? ` · ${event.time}` : ""} · {event.place}
+                      {event.address ? ` (${event.address})` : ""}
+                    </p>
+                    <p style={{ maxWidth: 720 }}>{event.description}</p>
+                    {event.entryInfo ? <p className="muted" style={{ maxWidth: 720 }}>Entrada: {event.entryInfo}</p> : null}
+                    {event.photos.length > 0 ? <div className="photo-chips">
+                        {event.photos.map((photo) => <div key={photo.id} className="photo-chip">
+                            <img src={photo.url} alt={event.name} />
+                          </div>)}
+                      </div> : null}
+                  </div>
+                  <div className="form-actions">
+                    <button type="button" className="btn btn--yellow btn--sm" onClick={() => approveEvent(event.id)}>
+                      Aprovar
+                    </button>
+                    <button type="button" className="btn btn--danger btn--sm" onClick={() => rejectEvent(event.id)}>
+                      Rejeitar
+                    </button>
+                  </div>
+                </div>
+              </div>)}
+          </div>}
+
+        {tab === "colaboracoes" && <div>
+            {!contributions ? <Loader /> : null}
+            {contributions && contributions.length === 0 ? <div className="empty-state">Nenhuma colaboração aguardando análise.</div> : null}
+            {contributions?.map((item) => <div key={`${item.type}-${item.id}`} className="admin-panel">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+                  <div>
+                    <p className="eyebrow" style={{ marginBottom: 4 }}>{item.typeLabel}</p>
+                    <h2 style={{ marginBottom: 4 }}>{item.name}</h2>
+                    <p className="muted" style={{ marginBottom: 6 }}>
+                      por {item.createdBy?.fullName ?? "usuário removido"} · enviado em {formatDate(item.createdAt)}
+                    </p>
+                    <p className="muted" style={{ marginBottom: 6 }}>
+                      {[item.neighborhood, ...item.meta].filter(Boolean).join(" · ")}
+                    </p>
+                    <p style={{ maxWidth: 720 }}>{item.description}</p>
+                    {Array.isArray(item.amenities) && item.amenities.length > 0 ? <p className="muted">Comodidades: {item.amenities.join(", ")}</p> : null}
+                    {item.photos.length > 0 ? <div className="photo-chips">
+                        {item.photos.map((photo) => <div key={photo.id} className="photo-chip">
+                            <img src={photo.url} alt={item.name} />
+                          </div>)}
+                      </div> : null}
+                  </div>
+                  <div className="form-actions">
+                    <button type="button" className="btn btn--yellow btn--sm" onClick={() => reviewContribution(item, "approve")}>
+                      Aprovar
+                    </button>
+                    <button type="button" className="btn btn--danger btn--sm" onClick={() => reviewContribution(item, "reject")}>
+                      Rejeitar
+                    </button>
+                  </div>
+                </div>
               </div>)}
           </div>}
 

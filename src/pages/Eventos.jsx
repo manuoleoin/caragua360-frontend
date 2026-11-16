@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { api, formatDate } from "@/lib/api";
 import { Loader } from "@/components/ui-bits";
+import { useAuth } from "@/contexts/AuthContext";
 function Eventos() {
   const [events, setEvents] = useState(null);
   const [error, setError] = useState(null);
+  const { user } = useAuth();
+  const canCreate = user?.role === "ADMIN" || user?.role === "RESIDENT";
   useEffect(() => {
     api.get("/events").then((result) => setEvents(result.events)).catch((err) => setError(err.message));
   }, []);
@@ -14,6 +17,11 @@ function Eventos() {
           <p className="eyebrow">Agenda cultural</p>
           <h1>EVENTOS</h1>
           <p>Festas tradicionais, festivais gastronômicos e programação cultural de Caraguatatuba.</p>
+          {canCreate ? <div className="form-actions" style={{ justifyContent: "center", marginTop: 18 }}>
+              <Link href="/eventos/novo" className="btn btn--navy">
+                Cadastrar Evento
+              </Link>
+            </div> : null}
         </div>
 
         {error ? <div className="form-error">{error}</div> : null}

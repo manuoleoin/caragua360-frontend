@@ -1515,6 +1515,15 @@ p {
   margin: 0 auto;
 }
 
+/* "Como cuidar?" sobre fundo azul escuro (Preservação). */
+.section--navy .care-item p {
+  color: var(--cream);
+}
+
+.section--navy .care-number {
+  color: var(--yellow);
+}
+
 .care-number {
   font-family: var(--font-display);
   font-size: 22px;
