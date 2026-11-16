@@ -56,7 +56,7 @@ function Header() {
             Início
           </Link>
           <div className="nav-item">
-            <Link href="/explore" onClick={closeMenu} className={`nav-link ${isActive("/explore") || isActive("/destino") || isActive("/detalhe") ? "is-active" : ""}`}>
+            <Link href="/explore" onClick={closeMenu} className={`nav-link flex items-center ${isActive("/explore") || isActive("/destino") || isActive("/detalhe") ? "is-active" : ""}`}>
               Explore<span className="nav-caret nav_sumir">▼</span>
             </Link>
             <div className="nav-dropdown">

@@ -43,61 +43,62 @@ function Cadastro() {
     }
   }
   return <section className="auth-page">
-      <img className="auth-bg" src="/images/cadastro-vegetacao.jpg" alt="Vegetação tropical de Caraguatatuba" />
-      <div className="auth-inner auth-inner--wide">
-        <h1 className="auth-title">CRIE SUA CONTA</h1>
-        <div className="auth-box">
-          <h2>Cadastro:</h2>
-          <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
-            <div className="form-grid">
-              <div className="field span-2">
-                <label htmlFor="fullName">Nome completo:</label>
-                <input id="fullName" className="input" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required minLength={3} />
-              </div>
-              <div className="field span-2">
-                <label htmlFor="email">Email:</label>
-                <input id="email" type="email" autoComplete="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-              </div>
-              <div className="field">
-                <label htmlFor="role">Perfil:</label>
-                <select id="role" className="select" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                  <option value="TOURIST">Turista</option>
-                  <option value="RESIDENT">Morador colaborador</option>
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="city">Cidade:</label>
-                <input id="city" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Caraguatatuba" />
-              </div>
-              <div className="field">
-                <label htmlFor="neighborhood">Bairro:</label>
-                <input id="neighborhood" className="input" value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} />
-              </div>
-              <div className="field">
-                <label htmlFor="photo">Foto (opcional):</label>
-                <input id="photo" type="file" accept="image/*" className="input" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-              </div>
-              <div className="field">
-                <label htmlFor="password">Senha:</label>
-                <input id="password" type="password" autoComplete="new-password" className="input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={8} />
-                <span className="hint">Mínimo de 8 caracteres, com letras e números.</span>
-              </div>
-              <div className="field">
-                <label htmlFor="confirmPassword">Confirme sua senha:</label>
-                <input id="confirmPassword" type="password" autoComplete="new-password" className="input" value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} required />
-              </div>
+    <img className="auth-bg" src="/images/cadastro-vegetacao.jpg" alt="Vegetação tropical de Caraguatatuba" />
+    <div className="auth-inner auth-inner--wide">
+      <h1 className="auth-title">CRIE SUA CONTA</h1>
+      <div className="auth-box">
+        <h2>Cadastro:</h2>
+        <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
+          <div className="form-grid">
+            <div className="field span-2">
+              <label htmlFor="fullName">Nome completo:</label>
+              <input id="fullName" className="input" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required minLength={3} />
             </div>
-            {error ? <div className="form-error">{error}</div> : null}
-            <button type="submit" className="btn btn--navy btn--block" disabled={loading}>
-              {loading ? "Criando conta\u2026" : "Cadastrar"}
-            </button>
-          </form>
-          <p className="auth-alt">
-            Já tem uma conta? <Link href="/login">Entrar</Link>
-          </p>
-        </div>
+            <div className="field span-2">
+              <label htmlFor="email">Email:</label>
+              <input id="email" type="email" autoComplete="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+            </div>
+            <div className="field">
+              <label htmlFor="role">Perfil:</label>
+              <select id="role" className="select" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                <option value="TOURIST">Turista</option>
+                <option value="RESIDENT">Morador colaborador</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="city">Cidade:</label>
+              <input id="city" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Caraguatatuba" />
+            </div>
+            <div className="field">
+              <label htmlFor="neighborhood">Bairro:</label>
+              <input id="neighborhood" className="input" value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} />
+            </div>
+            <div className="field">
+              <label htmlFor="photo">Foto (opcional):</label>
+              <input id="photo" type="file" accept="image/*" className="input" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+            </div>
+            <div className="field">
+              <label htmlFor="password">Senha:</label>
+              <input id="password" type="password" autoComplete="new-password" className="input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={8} />
+              <span className="hint">Mínimo de 8 caracteres, com letras e números.</span>
+            </div>
+            <div className="field">
+              <label htmlFor="confirmPassword">Confirme sua senha:</label>
+              <input id="confirmPassword" type="password" autoComplete="new-password" className="input" value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} required />
+              <span className="hint">ㅤ</span>
+            </div>
+          </div>
+          {error ? <div className="form-error">{error}</div> : null}
+          <button type="submit" className="btn btn--navy btn--block" disabled={loading}>
+            {loading ? "Criando conta\u2026" : "Cadastrar"}
+          </button>
+        </form>
+        <p className="auth-alt">
+          Já tem uma conta? <Link href="/login">Entrar</Link>
+        </p>
       </div>
-    </section>;
+    </div>
+  </section>;
 }
 export {
   Cadastro as default
