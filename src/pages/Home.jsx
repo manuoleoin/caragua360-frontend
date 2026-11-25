@@ -31,7 +31,7 @@ function Home() {
             Comece a explorar
           </Link>
         </div>
-        <span className="hero-caption">Foto: Praia de Martim de Sá</span>
+        <span className="hero-caption">Foto: Praia de Massaguaçu</span>
       </section>
 
       <section className="section section--navy">
@@ -74,7 +74,7 @@ function Home() {
             {surprising ? "Procurando\u2026" : "Surpreenda-se"}
           </button>
         </div>
-        <span className="caption">Foto: Ilha do Tamanduá</span>
+        <span className="caption">Foto: Praia do Tabatinga</span>
       </section>
 
       <section className="section section--navy">
