@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 function Login() {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const [, navigate] = useLocation();
   const search = useSearch();
@@ -17,7 +19,7 @@ function Login() {
       await login(form.email, form.password);
       navigate(redirect.startsWith("/") ? redirect : "/perfil");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel entrar.");
+      setError(err instanceof Error ? err.message : t("auth.error"));
     } finally {
       setLoading(false);
     }
@@ -25,12 +27,12 @@ function Login() {
   return <section className="auth-page">
       <img className="auth-bg" src="/images/login-folhas.jpg" alt="Folhas tropicais contra o céu azul" />
       <div className="auth-inner">
-        <h1 className="auth-title">BEM-VINDO DE VOLTA</h1>
+        <h1 className="auth-title">{t("auth.loginTitle")}</h1>
         <div className="auth-box">
-          <h2>Login:</h2>
+          <h2>{t("auth.loginTitle")}:</h2>
           <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
             <div className="field">
-              <label htmlFor="email">Email:</label>
+              <label htmlFor="email">{t("auth.email")}:</label>
               <input
     id="email"
     type="email"
@@ -42,7 +44,7 @@ function Login() {
   />
             </div>
             <div className="field">
-              <label htmlFor="password">Senha:</label>
+              <label htmlFor="password">{t("auth.password")}:</label>
               <input
     id="password"
     type="password"
@@ -55,17 +57,17 @@ function Login() {
             </div>
             <div className="auth-row">
               <Link href="/esqueci-senha" className="auth-link">
-                Esqueci a senha
+                {t("auth.resetLink")}
               </Link>
             </div>
             {error ? <div className="form-error">{error}</div> : null}
             <button type="submit" className="btn btn--navy btn--block" disabled={loading}>
-              {loading ? "Entrando\u2026" : "Entrar"}
+              {loading ? t("ui.loading") : t("auth.submit")}
             </button>
           </form>
           <p className="auth-alt">
-            Não possui uma conta?{" "}
-            <Link href={`/cadastro${search ? `?redirect=${encodeURIComponent(redirect)}` : ""}`}>Cadastrar</Link>
+            {t("auth.backLogin", { action: "Criar conta" })}{" "}
+            <Link href={`/cadastro${search ? `?redirect=${encodeURIComponent(redirect)}` : ""}`}>{t("auth.backRegister")}</Link>
           </p>
         </div>
       </div>

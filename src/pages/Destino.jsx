@@ -2,33 +2,36 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { toast } from "sonner";
 import { api, formatDate } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 import { Loader, PageLoader, ProtectedRoute, Stars } from "@/components/ui-bits";
 import { CommentSection, ReviewSection } from "@/components/ReviewSection";
 const CATEGORY_LABEL = {
-  PRAIA: "Praia",
-  PONTO: "Ponto tur\xEDstico",
-  TRILHA: "Trilha",
-  CACHOEIRA: "Cachoeira"
+  PRAIA: "destiny.category.beach",
+  PONTO: "destiny.category.point",
+  TRILHA: "destiny.category.trail",
+  CACHOEIRA: "destiny.category.waterfall"
 };
 function BalneabilityBadge({ local }) {
+  const { t } = useTranslation();
   const record = local.balneability;
   if (!record || record.status === "NAO_AVALIADA") {
     return <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
-        <span className="badge badge--blue">Balneabilidade indisponível</span>
+        <span className="badge badge--blue">{t("destiny.balneability.unavailable")}</span>
         <span style={{ fontFamily: "var(--font-ui)", fontSize: 11.5, color: "rgba(246,240,225,0.65)" }}>
-          Nenhuma medição recente foi importada. Consulte o boletim oficial da CETESB antes da visita.
+          {t("destiny.balneability.none")}
         </span>
       </div>;
   }
-  const label = record.status === "PROPRIA" ? "Pr\xF3pria para banho" : "Impr\xF3pria para banho";
+  const label = record.status === "PROPRIA" ? t("destiny.balneability.proper") : t("destiny.balneability.improper");
   return <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
       <span className={`badge ${record.status === "PROPRIA" ? "badge--green" : "badge--red"}`}>{label}</span>
       <span style={{ fontFamily: "var(--font-ui)", fontSize: 11.5, color: "rgba(246,240,225,0.65)" }}>
-        Fonte: {record.source} · medição de {formatDate(record.measuredAt)}. Confira o boletim atualizado antes da visita.
+        {t("destiny.balneability.source", { source: record.source, date: formatDate(record.measuredAt) })}
       </span>
     </div>;
 }
 function DestinoContent({ id }) {
+  const { t } = useTranslation();
   const [local, setLocal] = useState(null);
   const [error, setError] = useState(null);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -38,7 +41,7 @@ function DestinoContent({ id }) {
       const result = await api.get(`/locals/${id}`);
       setLocal(result.local);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Destino n\xE3o encontrado.");
+      setError(err instanceof Error ? err.message : "Destino não encontrado.");
     }
   }, [id]);
   useEffect(() => {
@@ -65,25 +68,25 @@ function DestinoContent({ id }) {
       }
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel atualizar o favorito.");
+      toast.error(err instanceof Error ? err.message : "Não foi possível atualizar o favorito.");
     }
   }
   if (error) {
     return <div className="container" style={{ padding: "70px 0" }}>
         <div className="form-error">{error}</div>
         <Link href="/explore" className="btn btn--navy" style={{ marginTop: 16 }}>
-          Voltar ao Explore
+          {t("destiny.back")}
         </Link>
       </div>;
   }
-  if (!local) return <Loader label="Carregando destino…" />;
+  if (!local) return <Loader label={t("ui.loading")} />;
   const photos = local.photos.length > 0 ? local.photos : [{ url: "/images/cat-praias.jpg" }];
   const mainPhoto = photos[Math.min(photoIndex, photos.length - 1)]?.url;
   const mapUrl = local.latitude && local.longitude ? `https://www.openstreetmap.org/?mlat=${local.latitude}&mlon=${local.longitude}#map=16/${local.latitude}/${local.longitude}` : null;
   return <div className="detail-page">
       <div className="container">
         <Link href="/explore" className="link-arrow" style={{ marginBottom: 26, display: "inline-flex" }}>
-          ← Voltar ao Explore
+          ← {t("destiny.back")}
         </Link>
 
         <div className="detail-top">
@@ -91,85 +94,64 @@ function DestinoContent({ id }) {
             <img className="detail-gallery-main" src={mainPhoto} alt={local.name} />
             {photos.length > 1 ? <div className="detail-thumbs">
                 {photos.map((photo, index) => <button key={photo.id ?? photo.url} type="button" className={index === photoIndex ? "is-active" : ""} onClick={() => setPhotoIndex(index)}>
-                    <img src={photo.url} alt={`${local.name} \u2014 foto ${index + 1}`} />
+                    <img src={photo.url} alt={`${local.name} — foto ${index + 1}`} />
                   </button>)}
               </div> : null}
           </div>
 
           <div>
             <p className="detail-kicker">
-              {CATEGORY_LABEL[local.category]} · {local.neighborhood ?? "Caraguatatuba"}
+              {t(CATEGORY_LABEL[local.category])} · {local.neighborhood ?? "Caraguatatuba"}
             </p>
             <h1 className="detail-title">{local.name}</h1>
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <Stars value={local.rating} />
               <span style={{ fontFamily: "var(--font-ui)", fontSize: 12.5, color: "rgba(246,240,225,0.65)" }}>
-                {local.reviewsCount} avaliação(ões)
+                {local.reviewsCount} {t("destiny.reviews")}
               </span>
             </div>
             <BalneabilityBadge local={local} />
 
-            <dl className="info-list">
-              {local.access ? <>
-                  <dt>Acesso</dt>
-                  <dd>{local.access}</dd>
-                </> : null}
-              {local.capacity ? <>
-                  <dt>Lotação</dt>
-                  <dd>{local.capacity}</dd>
-                </> : null}
-              {local.sea ? <>
-                  <dt>Mar</dt>
-                  <dd>{local.sea}</dd>
-                </> : null}
-              {local.structure ? <>
-                  <dt>Estrutura</dt>
-                  <dd>{local.structure}</dd>
-                </> : null}
-              {local.profile ? <>
-                  <dt>Perfil</dt>
-                  <dd>{local.profile}</dd>
-                </> : null}
-              {local.accessibility ? <>
-                  <dt>Acessibilidade</dt>
-                  <dd>{local.accessibility}</dd>
-                </> : null}
-              {local.address ? <>
-                  <dt>Endereço</dt>
-                  <dd>{local.address}</dd>
-                </> : null}
-            </dl>
+            <div className="info-list">
+              {local.access ? <div className="info-row"><strong>{t("destiny.access")}:</strong> {local.access}</div> : null}
+              {local.capacity ? <div className="info-row"><strong>{t("destiny.capacity")}:</strong> {local.capacity}</div> : null}
+              {local.sea ? <div className="info-row"><strong>{t("destiny.sea")}:</strong> {local.sea}</div> : null}
+              {local.structure ? <div className="info-row"><strong>{t("destiny.structure")}:</strong> {local.structure}</div> : null}
+              {local.profile ? <div className="info-row"><strong>{t("destiny.profile")}:</strong> {local.profile}</div> : null}
+              {local.accessibility ? <div className="info-row"><strong>{t("destiny.accessibility")}:</strong> {local.accessibility}</div> : null}
+              {local.address ? <div className="info-row"><strong>{t("destiny.address")}:</strong> {local.address}</div> : null}
+            </div>
 
             <div className="detail-actions">
               <button type="button" className={`favorite-btn ${local.isFavorite || favoriteId ? "is-active" : ""}`} onClick={toggleFavorite}>
-                ♥ {local.isFavorite || favoriteId ? "Favoritado" : "Favoritar"}
+                ♥ {local.isFavorite || favoriteId ? t("destiny.favorited") : t("destiny.favorite")}
               </button>
               {mapUrl ? <a href={mapUrl} target="_blank" rel="noreferrer" className="btn btn--outline btn--sm">
-                  Ver no mapa
+                  {t("destiny.map")}
                 </a> : null}
             </div>
           </div>
         </div>
 
         <section className="detail-section">
-          <h2>Sobre o destino</h2>
+          <h2>{t("destiny.about")}</h2>
           <p style={{ whiteSpace: "pre-line" }}>{local.description}</p>
         </section>
 
         {local.photos.length > 1 ? <section className="detail-section">
-            <h2>Fotos</h2>
+            <h2>{t("destiny.photos")}</h2>
             <div className="photo-grid">
-              {local.photos.map((photo) => <img key={photo.id ?? photo.url} src={photo.url} alt={`${local.name} \u2014 foto`} loading="lazy" />)}
+              {local.photos.map((photo) => <img key={photo.id ?? photo.url} src={photo.url} alt={`${local.name} — foto`} loading="lazy" />)}
             </div>
           </section> : null}
 
         <section className="detail-section">
-          <h2>Avaliações</h2>
+          <h2>{t("destiny.reviewsSection")}</h2>
           <ReviewSection target={{ localId: local.id }} reviews={local.reviews} onChanged={load} />
         </section>
 
         <section className="detail-section">
-          <h2>Comentários</h2>
+          <h2>{t("destiny.comments")}</h2>
           <CommentSection target={{ localId: local.id }} comments={local.comments} onChanged={load} />
         </section>
       </div>

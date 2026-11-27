@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { toast } from "sonner";
 import { api, formatDate } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, Loader, Stars } from "@/components/ui-bits";
 import { ReviewSection } from "@/components/ReviewSection";
 function RoteiroDetalhe() {
+  const { t } = useTranslation();
   const params = useParams();
   const id = Number(params.id);
   const { user } = useAuth();
@@ -16,7 +18,7 @@ function RoteiroDetalhe() {
       const result = await api.get(`/itineraries/${id}`);
       setItinerary(result.itinerary);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Roteiro n\xE3o encontrado.");
+      setError(err instanceof Error ? err.message : "Roteiro não encontrado.");
     }
   }, [id]);
   useEffect(() => {
@@ -24,14 +26,14 @@ function RoteiroDetalhe() {
   }, [load]);
   async function toggleLike() {
     if (!user) {
-      toast.info("Fa\xE7a login para curtir o roteiro.");
+      toast.info("Faça login para curtir o roteiro.");
       return;
     }
     try {
       await api.post(`/itineraries/${id}/like`);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel curtir.");
+      toast.error(err instanceof Error ? err.message : "Não foi possível curtir.");
     }
   }
   async function addFavorite() {
@@ -40,14 +42,14 @@ function RoteiroDetalhe() {
       await api.post("/favorites", { itineraryId: itinerary.id });
       toast.success("Roteiro salvo nos favoritos.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel favoritar.");
+      toast.error(err instanceof Error ? err.message : "Não foi possível favoritar.");
     }
   }
   if (error) {
     return <div className="container" style={{ padding: "70px 0" }}>
         <div className="form-error">{error}</div>
         <Link href="/roteiros" className="btn btn--navy" style={{ marginTop: 16 }}>
-          Voltar aos roteiros
+          ← {t("itinerary.back")}
         </Link>
       </div>;
   }
@@ -57,7 +59,7 @@ function RoteiroDetalhe() {
       <section className="banner" style={{ minHeight: 380 }}>
         <img src={itinerary.coverPhoto ?? itinerary.coverPhotoUrl ?? "/images/destino-tamandua.jpg"} alt={itinerary.title} />
         <div className="banner-content" style={{ maxWidth: 1e3 }}>
-          <p className="eyebrow">Roteiro de {itinerary.daysCount} dia(s)</p>
+          <p className="eyebrow">{t("itinerary.day", { n: itinerary.daysCount })}</p>
           <h2 style={{ fontSize: "clamp(44px, 7vw, 92px)", marginBottom: 16 }}>{itinerary.title}</h2>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
             <Avatar name={itinerary.user.fullName} photo={itinerary.user.photoUrl} size={38} />
@@ -71,49 +73,44 @@ function RoteiroDetalhe() {
         <div className="container">
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 30 }}>
             <Link href="/roteiros" className="btn btn--ghost btn--sm">
-              ← Roteiros
+              ← {t("itinerary.back")}
             </Link>
             {user && <button type="button" className="btn btn--ghost btn--sm" onClick={toggleLike}>
-                ♥ {itinerary.likedByMe ? "Curtido" : "Curtir"} ({itinerary.likesCount})
+                ♥ {itinerary.likedByMe ? t("itinerary.liked") : t("itinerary.like")} ({itinerary.likesCount})
               </button>}
             {user && <button type="button" className="btn btn--ghost btn--sm" onClick={addFavorite}>
-                Salvar nos favoritos
+                {t("itinerary.favorite")}
               </button>}
             {(user?.id === itinerary.userId || user?.role === "ADMIN") && <Link href={`/roteiros/${itinerary.id}/editar`} className="btn btn--navy btn--sm">
-                Editar roteiro
+                {t("itinerary.edit")}
               </Link>}
           </div>
 
           <div className="split" style={{ alignItems: "start" }}>
             <div>
               <h2 className="section-title" style={{ color: "var(--navy)", fontSize: "clamp(36px, 4vw, 54px)" }}>
-                SOBRE O ROTEIRO
+                {t("itinerary.about")}
               </h2>
               <p className="lead" style={{ color: "var(--muted)", whiteSpace: "pre-line" }}>
                 {itinerary.description}
               </p>
             </div>
             <div className="builder-card" style={{ marginBottom: 0 }}>
-              <h2 style={{ fontSize: 30 }}>Resumo</h2>
-              <dl className="info-list" style={{ borderTop: 0 }}>
-                <dt style={{ color: "var(--blue)" }}>Duração</dt>
-                <dd style={{ color: "var(--navy)" }}>{itinerary.daysCount} dia(s)</dd>
-                <dt style={{ color: "var(--blue)" }}>Locais</dt>
-                <dd style={{ color: "var(--navy)" }}>{placesCount} paradas</dd>
-                <dt style={{ color: "var(--blue)" }}>Início</dt>
-                <dd style={{ color: "var(--navy)" }}>{formatDate(itinerary.startDate)}</dd>
-                <dt style={{ color: "var(--blue)" }}>Fim</dt>
-                <dd style={{ color: "var(--navy)" }}>{formatDate(itinerary.endDate)}</dd>
-                <dt style={{ color: "var(--blue)" }}>Avaliações</dt>
-                <dd style={{ color: "var(--navy)" }}>{itinerary.reviewsCount}</dd>
-              </dl>
+              <h2 style={{ fontSize: 30 }}>{t("itinerary.duration")}</h2>
+              <div className="info-list" style={{ borderTop: 0 }}>
+                <div className="info-row"><strong>{t("itinerary.duration")}:</strong> {itinerary.daysCount} dia(s)</div>
+                <div className="info-row"><strong>{t("itinerary.locations")}:</strong> {placesCount} paradas</div>
+                <div className="info-row"><strong>{t("itinerary.start")}:</strong> {formatDate(itinerary.startDate)}</div>
+                <div className="info-row"><strong>{t("itinerary.end")}:</strong> {formatDate(itinerary.endDate)}</div>
+                <div className="info-row"><strong>{t("itinerary.reviews")}:</strong> {itinerary.reviewsCount}</div>
+              </div>
             </div>
           </div>
 
           {itinerary.days.map((day) => <div key={day.id} className="builder-card" style={{ marginTop: 28 }}>
               <div className="day-head">
-                <h3>Dia {day.dayNumber}</h3>
-                <span className="badge badge--blue">{day.places.length} parada(s)</span>
+                <h3>{t("itinerary.day", { n: day.dayNumber })}</h3>
+                <span className="badge badge--blue">{day.places.length} {t("itinerary.stops")}</span>
               </div>
               {day.notes ? <p className="muted">{day.notes}</p> : null}
               <div style={{ display: "grid", gap: 16 }}>
@@ -143,7 +140,7 @@ function RoteiroDetalhe() {
             </div>)}
 
           <div className="builder-card" style={{ marginTop: 30 }}>
-            <h2>Avaliações do roteiro</h2>
+            <h2>{t("itinerary.reviewsSection")}</h2>
             <ReviewSection target={{ itineraryId: itinerary.id }} reviews={itinerary.reviews} onChanged={load} />
           </div>
         </div>

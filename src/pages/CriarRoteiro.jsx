@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 import { Loader, PageLoader, ProtectedRoute } from "@/components/ui-bits";
 const emptyPlace = () => ({
   localId: null,
@@ -16,6 +17,7 @@ const emptyPlace = () => ({
 });
 const emptyDay = () => ({ notes: "", places: [emptyPlace()] });
 function Builder({ editId }) {
+  const { t } = useTranslation();
   const [, navigate] = useLocation();
   const [locals, setLocals] = useState([]);
   const [loading, setLoading] = useState(Boolean(editId));

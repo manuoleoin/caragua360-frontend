@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { api, formatDate } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 import { Loader, PageLoader, ProtectedRoute } from "@/components/ui-bits";
 function EventoContent({ id }) {
+  const { t } = useTranslation();
   const [event, setEvent] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -12,7 +14,7 @@ function EventoContent({ id }) {
     return <div className="container" style={{ padding: "70px 0" }}>
         <div className="form-error">{error}</div>
         <Link href="/eventos" className="btn btn--navy" style={{ marginTop: 16 }}>
-          Voltar aos eventos
+          ← Voltar aos eventos
         </Link>
       </div>;
   }
@@ -25,32 +27,25 @@ function EventoContent({ id }) {
         <div className="detail-top">
           <img className="detail-gallery-main" src={event.photos[0]?.url ?? "/images/evento-show.jpg"} alt={event.name} />
           <div>
-            <p className="detail-kicker">Evento em Caraguatatuba</p>
+            <p className="detail-kicker">{t("events.title")}</p>
             <h1 className="detail-title">{event.name}</h1>
-            <dl className="info-list">
-              <dt>Data</dt>
-              <dd>
+            <div className="info-list">
+              <div className="info-row"><strong>{t("events.date")}:</strong>
                 {formatDate(event.startDate)}
                 {event.endDate ? ` a ${formatDate(event.endDate)}` : ""}
-              </dd>
-              <dt>Horário</dt>
-              <dd>{event.time ?? "A confirmar"}</dd>
-              <dt>Local</dt>
-              <dd>{event.place}</dd>
-              {event.address ? <>
-                  <dt>Endereço</dt>
-                  <dd>{event.address}</dd>
-                </> : null}
-              <dt>Entrada</dt>
-              <dd>{event.entryInfo ?? "Consulte a organiza\xE7\xE3o"}</dd>
-            </dl>
+              </div>
+              <div className="info-row"><strong>{t("events.time")}:</strong> {event.time ?? "A confirmar"}</div>
+              <div className="info-row"><strong>{t("events.place")}:</strong> {event.place}</div>
+              {event.address ? <div className="info-row"><strong>{t("events.address")}:</strong> {event.address}</div> : null}
+              <div className="info-row"><strong>{t("events.entry")}:</strong> {event.entryInfo ?? "Consulte a organização"}</div>
+            </div>
             <p style={{ fontFamily: "var(--font-ui)", fontSize: 12, color: "rgba(246,240,225,0.6)" }}>
-              Programações podem mudar. Confirme datas e horários com a organização antes de se deslocar.
+              {t("events.note")}
             </p>
           </div>
         </div>
         <section className="detail-section">
-          <h2>Sobre o evento</h2>
+          <h2>{t("events.about")}</h2>
           <p style={{ whiteSpace: "pre-line" }}>{event.description}</p>
         </section>
       </div>
@@ -59,9 +54,7 @@ function EventoContent({ id }) {
 function EventoDetalhe() {
   const params = useParams();
   const id = Number(params.id);
-  return <ProtectedRoute>
-      {Number.isInteger(id) && id > 0 ? <EventoContent id={id} /> : <PageLoader />}
-    </ProtectedRoute>;
+  return Number.isInteger(id) && id > 0 ? <EventoContent id={id} /> : <PageLoader />;
 }
 export {
   EventoDetalhe as default

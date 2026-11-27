@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 import { Loader, PageLoader, ProtectedRoute } from "@/components/ui-bits";
 function DetalheContent({ tipo, id }) {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [favoriteId, setFavoriteId] = useState(null);
@@ -15,7 +17,7 @@ function DetalheContent({ tipo, id }) {
       const result = await api.get(`/${endpoint}/${id}`);
       setData(result[key]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Conte\xFAdo n\xE3o encontrado.");
+      setError(err instanceof Error ? err.message : "Conteúdo não encontrado.");
     }
   }
   useEffect(() => {
@@ -42,14 +44,14 @@ function DetalheContent({ tipo, id }) {
       toast.success("Favoritos atualizados.");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel atualizar o favorito.");
+      toast.error(err instanceof Error ? err.message : "Não foi possível atualizar o favorito.");
     }
   }
   if (error) {
     return <div className="container" style={{ padding: "70px 0" }}>
         <div className="form-error">{error}</div>
         <Link href="/explore" className="btn btn--navy" style={{ marginTop: 16 }}>
-          Voltar ao Explore
+          ← Voltar ao Explore
         </Link>
       </div>;
   }
@@ -66,85 +68,49 @@ function DetalheContent({ tipo, id }) {
             <img className="detail-gallery-main" src={photos[Math.min(photoIndex, photos.length - 1)].url} alt={data.name} />
             {photos.length > 1 ? <div className="detail-thumbs">
                 {photos.map((photo, index) => <button key={photo.id ?? photo.url} type="button" className={index === photoIndex ? "is-active" : ""} onClick={() => setPhotoIndex(index)}>
-                    <img src={photo.url} alt={`${data.name} \u2014 foto ${index + 1}`} />
+                    <img src={photo.url} alt={`${data.name} — foto ${index + 1}`} />
                   </button>)}
               </div> : null}
           </div>
           <div>
             <p className="detail-kicker">
-              {tipo === "hospedagem" ? "Hospedagem" : tipo === "restaurante" ? "Onde comer" : "Atividade"} ·{" "}
+              {tipo === "hospedagem" ? t("detail.category.accommodation") : tipo === "restaurante" ? t("detail.category.restaurant") : t("detail.category.activity")} ·{" "}
               {data.neighborhood ?? "Caraguatatuba"}
             </p>
             <h1 className="detail-title">{data.name}</h1>
-            <dl className="info-list">
-              {tipo === "hospedagem" && data.address ? <>
-                  <dt>Endereço</dt>
-                  <dd>{data.address}</dd>
-                </> : null}
-              {tipo === "hospedagem" && data.amenities?.length ? <>
-                  <dt>Comodidades</dt>
-                  <dd>{data.amenities?.join(" \xB7 ")}</dd>
-                </> : null}
-              {tipo === "hospedagem" && data.contactPhone ? <>
-                  <dt>Contato</dt>
-                  <dd>{data.contactPhone}</dd>
-                </> : null}
-              {tipo === "restaurante" && data.address ? <>
-                  <dt>Endereço</dt>
-                  <dd>{data.address}</dd>
-                </> : null}
-              {tipo === "restaurante" && data.cuisine ? <>
-                  <dt>Cozinha</dt>
-                  <dd>{data.cuisine}</dd>
-                </> : null}
-              {tipo === "restaurante" && data.openingHours ? <>
-                  <dt>Horários</dt>
-                  <dd>
-                    {Object.entries(data.openingHours ?? {}).map(([day, hours]) => <span key={day} style={{ display: "block" }}>
-                        {day}: {hours}
-                      </span>)}
-                  </dd>
-                </> : null}
-              {tipo === "restaurante" && data.contact ? <>
-                  <dt>Contato</dt>
-                  <dd>{data.contact}</dd>
-                </> : null}
-              {tipo === "atividade" && data.location ? <>
-                  <dt>Local</dt>
-                  <dd>{data.location}</dd>
-                </> : null}
-              {tipo === "atividade" && data.schedule ? <>
-                  <dt>Horários</dt>
-                  <dd>{data.schedule}</dd>
-                </> : null}
-              {tipo === "atividade" && data.priceInfo ? <>
-                  <dt>Valores</dt>
-                  <dd>{data.priceInfo}</dd>
-                </> : null}
-              {tipo === "atividade" && data.contact ? <>
-                  <dt>Contato</dt>
-                  <dd>{data.contact}</dd>
-                </> : null}
-              {data.priceRange ? <>
-                  <dt>Faixa de preço</dt>
-                  <dd>{data.priceRange}</dd>
-                </> : null}
-            </dl>
+            <div className="info-list">
+              {tipo === "hospedagem" && data.address ? <div className="info-row"><strong>{t("detail.address")}:</strong> {data.address}</div> : null}
+              {tipo === "hospedagem" && data.amenities?.length ? <div className="info-row"><strong>{t("detail.amenities")}:</strong> {data.amenities?.join(" · ")}</div> : null}
+              {tipo === "hospedagem" && data.contactPhone ? <div className="info-row"><strong>{t("detail.contact")}:</strong> {data.contactPhone}</div> : null}
+              {tipo === "restaurante" && data.address ? <div className="info-row"><strong>{t("detail.address")}:</strong> {data.address}</div> : null}
+              {tipo === "restaurante" && data.cuisine ? <div className="info-row"><strong>{t("detail.cuisine")}:</strong> {data.cuisine}</div> : null}
+              {tipo === "restaurante" && data.openingHours ? <div className="info-row"><strong>{t("detail.schedule")}:</strong>
+                {Object.entries(data.openingHours ?? {}).map(([day, hours]) => <span key={day} style={{ display: "block", marginLeft: "103px" }}>
+                    {day}: {hours}
+                  </span>)}
+              </div> : null}
+              {tipo === "restaurante" && data.contact ? <div className="info-row"><strong>{t("detail.contact")}:</strong> {data.contact}</div> : null}
+              {tipo === "atividade" && data.location ? <div className="info-row"><strong>{t("detail.location")}:</strong> {data.location}</div> : null}
+              {tipo === "atividade" && data.schedule ? <div className="info-row"><strong>{t("detail.schedule")}:</strong> {data.schedule}</div> : null}
+              {tipo === "atividade" && data.priceInfo ? <div className="info-row"><strong>{t("detail.prices")}:</strong> {data.priceInfo}</div> : null}
+              {tipo === "atividade" && data.contact ? <div className="info-row"><strong>{t("detail.contact")}:</strong> {data.contact}</div> : null}
+              {data.priceRange ? <div className="info-row"><strong>{t("detail.priceRange")}:</strong> {data.priceRange}</div> : null}
+            </div>
             {tipo !== "atividade" ? <div className="detail-actions">
                 <button type="button" className={`favorite-btn ${isFavorite ? "is-active" : ""}`} onClick={toggleFavorite}>
-                  ♥ {isFavorite ? "Favoritado" : "Favoritar"}
+                  ♥ {isFavorite ? t("detail.addedFavorite") : t("detail.addFavorite")}
                 </button>
               </div> : null}
           </div>
         </div>
 
         <section className="detail-section">
-          <h2>Sobre</h2>
+          <h2>{t("detail.about")}</h2>
           <p style={{ whiteSpace: "pre-line" }}>{data.description}</p>
         </section>
 
         {data.photos.length > 1 ? <section className="detail-section">
-            <h2>Fotos</h2>
+            <h2>{t("detail.photos")}</h2>
             <div className="photo-grid">
               {data.photos.map((photo) => <img key={photo.id ?? photo.url} src={photo.url} alt={data.name} loading="lazy" />)}
             </div>

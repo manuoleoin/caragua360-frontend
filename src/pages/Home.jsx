@@ -1,11 +1,67 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
+
+function CountUp({ end, suffix = "", duration = 4500, visible }) {
+  const [display, setDisplay] = useState("0");
+  const startRef = useRef(null);
+  const rafRef = useRef(null);
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    if (!visible) {
+      setDisplay("0");
+      startRef.current = null;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      return;
+    }
+    if (!startRef.current) startRef.current = Date.now();
+
+    const animate = () => {
+      const elapsed = Date.now() - startRef.current;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 4);
+      const current = Math.floor(end * ease);
+      setDisplay(current.toLocaleString(i18n.language === "pt" ? "pt-BR" : "en-US"));
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(animate);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [visible, end, duration, i18n.language]);
+
+  return <>{display}{suffix}</>;
+}
+
 function Home() {
+  const { t } = useTranslation();
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [surprising, setSurprising] = useState(false);
+  const [statsVisible, setStatsVisible] = useState(false);
+  const statSectionRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStatsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    const el = statSectionRef.current;
+    if (el) observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   async function surprise() {
     setSurprising(true);
     try {
@@ -20,43 +76,45 @@ function Home() {
   const exploreHref = user ? "/explore" : "/login?redirect=%2Fexplore";
   return <div>
       <section className="hero">
-        <img className="hero-bg" src="/images/hero-caraguatatuba.jpg" alt="Vista aérea de uma praia de Caraguatatuba com mar azul e montanhas" />
+        <img className="hero-bg" src="/images/hero-caraguatatuba.jpg" alt={t("home.photoCredit")} />
         <div className="hero-content fade-up">
-          <h1>DESCUBRA CARAGUATATUBA</h1>
+          <h1>{t("home.title")}</h1>
           <p className="hero-sub">
-            Encontre as melhores praias, trilhas, eventos e experiências da cidade mais populosa do Litoral Norte de São
-            Paulo. Explore. Preserve. Viva Caraguá.
+            {t("home.subtitle")}
           </p>
           <Link href={exploreHref} className="btn btn--yellow">
-            Comece a explorar
+            {t("home.exploreBtn")}
           </Link>
         </div>
-        <span className="hero-caption">Foto: Praia de Massaguaçu</span>
+        <span className="hero-caption">{t("home.photoCredit")}</span>
       </section>
 
-      <section className="section section--navy">
+      <section className="section section--navy" ref={statSectionRef}>
         <div className="container split">
           <div>
-            <p className="eyebrow">Litoral Norte de São Paulo</p>
-            <h2 className="split-title">A CIDADE</h2>
+            <p className="eyebrow">{t("home.cityEyebrow")}</p>
+            <h2 className="split-title">{t("home.citySectionTitle")}</h2>
             <p className="split-text">
-              Caraguatatuba reúne 17 praias ao longo da orla, a Serra do Mar e o Núcleo Caraguatatuba do Parque Estadual
-              da Serra do Mar, com trilhas e cachoeiras. É a cidade mais populosa do Litoral Norte e uma das 15 Estâncias
-              Balneárias do estado, a cerca de 178 km da capital paulista. A história caiçara, a pesca artesanal e a Mata
-              Atlântica convivem com uma orla urbana movimentada, quiosques, cultura e ecoturismo.
+              {t("home.cityText")}
             </p>
             <div className="stat-row">
               <div>
-                <div className="stat-value">17</div>
-                <div className="stat-label">praias</div>
+                <div className="stat-value">
+                  <CountUp end={17} visible={statsVisible} />
+                </div>
+                <div className="stat-label">{t("home.stats.beaches")}</div>
               </div>
               <div>
-                <div className="stat-value">134,8 mil</div>
-                <div className="stat-label">habitantes (Censo 2022)</div>
+                <div className="stat-value">
+                  <CountUp end={143291} suffix=" mil" visible={statsVisible} />
+                </div>
+                <div className="stat-label">{t("home.stats.inhabitants")}</div>
               </div>
               <div>
-                <div className="stat-value">35.947 ha</div>
-                <div className="stat-label">de Mata Atlântica no PESM</div>
+                <div className="stat-value">
+                  <CountUp end={35947} suffix=" ha" visible={statsVisible} />
+                </div>
+                <div className="stat-label">{t("home.stats.hectares")}</div>
               </div>
             </div>
           </div>
@@ -67,26 +125,32 @@ function Home() {
       </section>
 
       <section className="banner">
-        <img src="/images/destino-tamandua.jpg" alt="Ilha do Tamanduá vista do mar, em Caraguatatuba" />
+        <img src="/images/destino-tamandua.jpg" alt={t("home.photoCreditBanner")} />
         <div className="banner-content">
-          <h2>ENCONTRE UM NOVO DESTINO</h2>
+          <h2>{t("home.surpriseTitle")}</h2>
+          <p style={{ color: "rgba(246,240,225,0.8)", fontSize: "clamp(15px, 1.4vw, 18px)", maxWidth: 640, margin: "14px auto 26px", lineHeight: 1.6 }}>
+            {t("home.surpriseText")}
+          </p>
           <button type="button" className="btn btn--navy" onClick={surprise} disabled={surprising}>
-            {surprising ? "Procurando\u2026" : "Surpreenda-se"}
+            {surprising ? t("home.surpriseSearching") : t("home.surpriseBtn")}
           </button>
         </div>
-        <span className="caption">Foto: Praia do Tabatinga</span>
+        <span className="caption">{t("home.photoCreditBanner")}</span>
       </section>
 
       <section className="section section--navy">
         <div className="container experience">
-          <p className="eyebrow">Cultura e lazer</p>
-          <h2>VIVA NOVAS EXPERIÊNCIAS</h2>
+          <p className="eyebrow">{t("home.experiencesEyebrow")}</p>
+          <h2>{t("home.experiencesTitle")}</h2>
+          <p style={{ color: "rgba(246,240,225,0.8)", fontSize: "clamp(16px, 1.5vw, 20px)", maxWidth: 720, margin: "14px auto 26px", lineHeight: 1.6 }}>
+            {t("home.experiencesText")}
+          </p>
           <figure className="experience-figure">
-            <img src="/images/macc-exposicao.jpg" alt="Exposição de arte no MACC, Museu de Arte e Cultura de Caraguatatuba" />
+            <img src="/images/macc-exposicao.jpg" alt={t("home.experienceCaption")} />
           </figure>
-          <p className="experience-caption">Exposições no MACC — Museu de Arte e Cultura de Caraguatatuba</p>
+          <p className="experience-caption">{t("home.experienceCaption")}</p>
           <Link href={user ? "/explore?categoria=pontos" : "/login?redirect=%2Fexplore%3Fcategoria%3Dpontos"} className="btn btn--cream">
-            Conhecer
+            {t("home.experiencesBtn")}
           </Link>
         </div>
       </section>
