@@ -186,26 +186,6 @@ function Explore() {
           </div>
         </section>
 
-        {trails.length > 0 && <section className="explore-section" id="trilhas">
-            <div className="explore-section__head">
-              <div>
-                <p className="eyebrow">Mata Atlântica</p>
-                <h2>TRILHAS E CACHOEIRAS</h2>
-              </div>
-              <p>Parque Estadual da Serra do Mar e Canta Galo</p>
-            </div>
-            <div className="card-grid">
-              {trails.map((trail) => <Tile
-    key={trail.id}
-    image={trail.photo}
-    kicker={trail.category === "CACHOEIRA" ? "Cachoeira" : "Trilha"}
-    title={trail.name}
-    meta={trail.neighborhood}
-    summary={trail.summary}
-    href={`/destino/${trail.id}`}
-  />)}
-            </div>
-          </section>}
       </div>
     </div>;
 }
