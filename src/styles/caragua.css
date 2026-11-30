@@ -427,7 +427,8 @@ p {
   justify-content: center;
 }
 
-.flag-toggle svg {
+.flag-toggle svg,
+.flag-toggle img {
   width: 34px;
   height: 24px;
 }

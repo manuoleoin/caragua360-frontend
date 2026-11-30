@@ -33,13 +33,28 @@ function Explore() {
   const { t } = useTranslation();
   const search = useSearch();
   const [data, setData] = useState(null);
+  const [activities, setActivities] = useState([]);
+  const [restaurants, setRestaurants] = useState([]);
+  const [accommodations, setAccommodations] = useState([]);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
   const { user } = useAuth();
   const canCreate = user?.role === "ADMIN" || user?.role === "RESIDENT";
   const category = useMemo(() => new URLSearchParams(search).get("categoria"), [search]);
   useEffect(() => {
-    api.get("/locals").then((result) => setData(result.locals)).catch((err) => setError(err.message));
+    Promise.all([
+      api.get("/locals"),
+      api.get("/activities"),
+      api.get("/restaurants"),
+      api.get("/accommodations"),
+    ])
+      .then(([localsRes, activitiesRes, restaurantsRes, accommodationsRes]) => {
+        setData(localsRes.locals);
+        setActivities(activitiesRes.activities);
+        setRestaurants(restaurantsRes.restaurants);
+        setAccommodations(accommodationsRes.accommodations);
+      })
+      .catch((err) => setError(err.message));
   }, []);
   useEffect(() => {
     if (!category || !data) return;
@@ -121,16 +136,16 @@ function Explore() {
               <p className="eyebrow">Mar, vento e mata</p>
               <h2>{t("explore.activitiesTitle")}</h2>
             </div>
-            <p>{data.filter((a) => true).length} {t("explore.activitiesCount")}</p>
+            <p>{activities.length} {t("explore.activitiesCount")}</p>
           </div>
           <div className="card-grid">
-            {data.filter((item) => item.category === "ACTIVITY" || item.type === "activity").map((activity) => <Tile
+            {activities.map((activity) => <Tile
     key={activity.id}
-    image={activity.photos?.[0]?.url ?? activity.photo ?? null}
+    image={activity.photo}
     kicker={activity.schedule ?? "Consulte horários"}
     title={activity.name}
     meta={activity.location}
-    summary={activity.description}
+    summary={activity.summary}
     href={`/detalhe/atividade/${activity.id}`}
   />)}
           </div>
@@ -142,16 +157,16 @@ function Explore() {
               <p className="eyebrow">Sabores do litoral</p>
               <h2>{t("explore.eatTitle")}</h2>
             </div>
-            <p>{data.filter((r) => r.category === "RESTAURANT").length} {t("explore.eatCount")}</p>
+            <p>{restaurants.length} {t("explore.eatCount")}</p>
           </div>
           <div className="card-grid">
-            {data.filter((restaurant) => restaurant.category === "RESTAURANT").map((restaurant) => <Tile
+            {restaurants.map((restaurant) => <Tile
     key={restaurant.id}
-    image={restaurant.photos?.[0]?.url ?? restaurant.photo ?? null}
+    image={restaurant.photo}
     kicker={restaurant.cuisine ?? "Restaurante"}
     title={restaurant.name}
     meta={[restaurant.neighborhood, restaurant.priceRange].filter(Boolean).join(" · ")}
-    summary={restaurant.description}
+    summary={restaurant.summary}
     href={`/detalhe/restaurante/${restaurant.id}`}
   />)}
           </div>
@@ -163,16 +178,16 @@ function Explore() {
               <p className="eyebrow">Onde ficar</p>
               <h2>{t("explore.stayTitle")}</h2>
             </div>
-            <p>{data.filter((a) => a.category === "ACCOMMODATION").length} {t("explore.stayCount")}</p>
+            <p>{accommodations.length} {t("explore.stayCount")}</p>
           </div>
           <div className="card-grid">
-            {data.filter((accommodation) => accommodation.category === "ACCOMMODATION").map((accommodation) => <Tile
+            {accommodations.map((accommodation) => <Tile
     key={accommodation.id}
-    image={accommodation.photos?.[0]?.url ?? accommodation.photo ?? null}
+    image={accommodation.photo}
     kicker={accommodation.category}
     title={accommodation.name}
     meta={[accommodation.neighborhood, accommodation.priceRange].filter(Boolean).join(" · ")}
-    summary={accommodation.description}
+    summary={accommodation.summary}
     href={`/detalhe/hospedagem/${accommodation.id}`}
   />)}
           </div>

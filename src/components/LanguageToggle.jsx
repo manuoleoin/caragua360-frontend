@@ -10,17 +10,7 @@ const BrazilFlag = () => (
 );
 
 const UKFlag = () => (
-  <svg viewBox="0 0 720 504" role="img" aria-label="Bandeira do Reino Unido">
-    <rect width="720" height="504" fill="#00247d" />
-    <path d="M360 0v504M0 252h720" stroke="#fff" strokeWidth="60" fill="none" />
-    <path
-      d="M0 0h720v504H0zM720 0L0 504M0 0L720 504"
-      stroke="#cf142b"
-      strokeWidth="60"
-      fill="none"
-    />
-    <path d="M360 0v504M0 252h720" stroke="#cf142b" strokeWidth="30" fill="none" />
-  </svg>
+  <img src="/images/bandeira-ing.webp" alt="Bandeira do Reino Unido" role="img" aria-label="Bandeira do Reino Unido" width={34} height={24} />
 );
 
 function LanguageToggle() {
