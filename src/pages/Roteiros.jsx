@@ -1,70 +1,91 @@
-import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { api, formatDate } from "@/lib/api";
 import { useTranslation } from "react-i18next";
-import { Loader, Stars } from "@/components/ui-bits";
+
+const FIXED_ITINERARY = {
+  id: 1,
+  title: "Orla Central: Praias e Cultura",
+  description: "Dois dias explorando o melhor da orla central de Caraguatatuba: praias movimentadas, enseadas abrigadas, museus e mirantes com vista para a baía. Ideal para quem chega de São Paulo e quer conhecer a cidade a pé ou de carro.",
+  coverPhoto: "/images/destino-tamandua.jpg",
+  daysCount: 2,
+  startDate: "2026-12-12",
+  endDate: "2026-12-13",
+  rating: 5,
+  reviewsCount: 12,
+  likesCount: 24,
+  user: { fullName: "Caragua360" },
+};
+
 function Roteiros() {
   const { t } = useTranslation();
-  const [itineraries, setItineraries] = useState(null);
-  const [error, setError] = useState(null);
-  const [query, setQuery] = useState("");
-  useEffect(() => {
-    api.get("/itineraries").then((result) => setItineraries(result.itineraries)).catch((err) => setError(err.message));
-  }, []);
-  const filtered = (itineraries ?? []).filter((item) => {
-    const text = `${item.title} ${item.description} ${item.user.fullName}`.toLowerCase();
-    return text.includes(query.toLowerCase());
-  });
   return <div className="section" style={{ paddingTop: 0 }}>
       <div className="container">
         <div className="page-head">
-          <p className="eyebrow">Compartilhe e inspire-se</p>
+          <p className="eyebrow">Roteiro oficial</p>
           <h1>{t("itineraries.title")}</h1>
           <p>{t("itineraries.subtitle")}</p>
-          <div style={{ marginTop: 22, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/roteiros/novo" className="btn btn--navy">
+          <div style={{ marginTop: 20, display: "flex", justifyContent: "center" }}>
+            <Link href="/roteiros/novo" className="btn btn--navy" style={{ padding: "10px 20px" }}>
               {t("itineraries.createBtn")}
             </Link>
-            <div className="search-box" style={{ minWidth: 260 }}>
-              <input placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Procurar roteiros" />
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" />
-              </svg>
-            </div>
           </div>
         </div>
 
-        {error ? <div className="form-error">{error}</div> : null}
-        {!itineraries && !error ? <Loader label={t("ui.loading")} /> : null}
-
-        {itineraries && filtered.length === 0 ? <div className="empty-state">{t("itineraries.empty")}</div> : null}
-
-        <div className="itinerary-grid">
-          {filtered.map((itinerary) => <Link key={itinerary.id} href={`/roteiros/${itinerary.id}`} className="itinerary-card">
-              <img src={itinerary.coverPhoto ?? itinerary.coverPhotoUrl ?? "/images/destino-tamandua.jpg"} alt={itinerary.title} loading="lazy" />
-              <div className="itinerary-body">
-                <span className="badge badge--blue">
-                  {itinerary.daysCount} {t("itineraries.days")}
-                </span>
-                <h3>{itinerary.title}</h3>
-                <span className="itinerary-author">{t("itineraries.author", { name: itinerary.user.fullName })}</span>
-                <p className="tile-summary" style={{ WebkitLineClamp: 3 }}>
-                  {itinerary.description}
-                </p>
-                <div className="tile-footer">
-                  <Stars value={itinerary.rating} />
-                  <span className="tile-kicker">♥ {itinerary.likesCount}</span>
-                </div>
-                {itinerary.startDate ? <span className="itinerary-author" style={{ fontSize: 11.5 }}>
-                    {t("itineraries.startDate", { date: formatDate(itinerary.startDate) })}
-                  </span> : null}
+        <div className="itinerary-grid" style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+          gap: 20,
+          marginTop: 28,
+          justifyItems: "center",
+        }}>
+          <Link href="/roteiros/1" className="itinerary-card" style={{
+            display: "block",
+            width: "100%",
+            maxWidth: 300,
+            background: "var(--cream)",
+            border: "1px solid rgba(10,38,71,0.12)",
+            borderRadius: 18,
+            overflow: "hidden",
+            textDecoration: "none",
+            color: "var(--navy)",
+            transition: "transform 0.2s, border-color 0.2s",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+          }}>
+            <img src={FIXED_ITINERARY.coverPhoto} alt={FIXED_ITINERARY.title} loading="lazy" style={{ width: "100%", height: 160, objectFit: "cover", display: "block" }} />
+            <div className="itinerary-body" style={{ padding: 16 }}>
+              <span className="badge badge--blue" style={{
+                display: "inline-block",
+                background: "rgba(10,38,71,0.1)",
+                color: "var(--navy)",
+                border: "1px solid rgba(10,38,71,0.2)",
+                padding: "3px 10px",
+                borderRadius: 20,
+                fontSize: 11,
+                fontWeight: 600,
+                marginBottom: 10
+              }}>
+                {FIXED_ITINERARY.daysCount} {t("itineraries.days")}
+              </span>
+              <h3 style={{ color: "var(--navy-deep)", fontFamily: "var(--font-display)", fontSize: 20, margin: "0 0 8px 0", lineHeight: 1.2 }}>{FIXED_ITINERARY.title}</h3>
+              <span className="itinerary-author" style={{ color: "var(--muted)", fontSize: 12, display: "block", marginBottom: 8 }}>
+                {t("itineraries.author", { name: FIXED_ITINERARY.user.fullName })}
+              </span>
+              <p className="tile-summary" style={{ color: "var(--navy)", fontSize: 13, lineHeight: 1.5, margin: 0, WebkitLineClamp: 3, display: "-webkit-box", WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                {FIXED_ITINERARY.description}
+              </p>
+              <div className="tile-footer" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(10,38,71,0.1)" }}>
+                <span className="tile-kicker" style={{ color: "var(--navy)", fontWeight: 600, fontSize: 12 }}>★ {FIXED_ITINERARY.rating}</span>
+                <span className="tile-kicker" style={{ color: "var(--navy)", fontWeight: 600, fontSize: 12 }}>♥ {FIXED_ITINERARY.likesCount}</span>
               </div>
-            </Link>)}
+              {FIXED_ITINERARY.startDate ? <span className="itinerary-author" style={{ color: "var(--muted)", fontSize: 11, display: "block", marginTop: 8 }}>
+                  {t("itineraries.startDate", { date: FIXED_ITINERARY.startDate })}
+                </span> : null}
+            </div>
+          </Link>
         </div>
       </div>
     </div>;
 }
+
 export {
   Roteiros as default
 };
