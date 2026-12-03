@@ -46,7 +46,7 @@ const FIXED_ITINERARY_DETAIL = {
           visitTime: "14:00",
           visitDuration: "2 horas",
           rating: 4,
-          comments: "Enseada abrigada por costões rochosos, ótima para ir com crianças. Vale conferir o boletim de balneabilidade antes de entrar na água.",
+          comments: "Enseada abrigada por costões rochosos, ótima para ir com crianças.",
           knewPlace: false,
         },
         {
@@ -111,11 +111,11 @@ const FIXED_ITINERARY_DETAIL = {
   likedByMe: false,
 };
 
-function StarRating({ rating, size = 16 }) {
+function StarRating({ rating, size = 16, filledColor = "var(--navy)", emptyColor = "rgba(10,38,71,0.2)" }) {
   return (
     <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
       {[1, 2, 3, 4, 5].map((v) => (
-        <span key={v} style={{ color: v <= rating ? "var(--navy)" : "rgba(10,38,71,0.2)", fontSize: size }}>
+        <span key={v} style={{ color: v <= rating ? filledColor : emptyColor, fontSize: size }}>
           ★
         </span>
       ))}
@@ -183,8 +183,8 @@ function RoteiroDetalhe() {
           <h2 style={{ fontSize: "clamp(44px, 7vw, 92px)", marginBottom: 16, color: "var(--cream)", fontFamily: "var(--font-serif)" }}>{itinerary.title}</h2>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
             <Avatar name={itinerary.user.fullName} photo={itinerary.user.photoUrl} size={38} />
-            <span style={{ fontFamily: "var(--font-ui)", fontSize: 13 }}>por {itinerary.user.fullName}</span>
-            <StarRating rating={itinerary.rating} size={20} />
+            <span style={{ fontFamily: "var(--font-ui)", fontSize: 13, color: "var(--cream)", fontWeight: 600 }}>por {itinerary.user.fullName}</span>
+            <StarRating rating={itinerary.rating} size={20} filledColor="var(--cream)" emptyColor="rgba(246,240,225,0.5)" />
           </div>
         </div>
       </section>
@@ -241,9 +241,9 @@ function RoteiroDetalhe() {
           {/* Dias e locais */}
           {itinerary.days.map((day) => <div key={day.id} className="builder-card" style={{ background: "var(--cream)", border: "1px solid rgba(10,38,71,0.1)", borderRadius: 22, marginTop: 28, overflow: "hidden" }}>
               <div className="day-head" style={{ background: "var(--navy-deep)", color: "var(--cream)", padding: "18px 22px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 24 }}>{t("itinerary.day", { n: day.dayNumber })}</h3>
-                  <span style={{ background: "rgba(246,240,225,0.15)", color: "var(--cream)", border: "1px solid rgba(246,240,225,0.25)", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 16, justifyContent: "space-between" }}>
+                  <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 24, color: "var(--cream)" }}>Dia {day.dayNumber}</h3>
+                  <span style={{ background: "rgba(246,240,225,0.25)", color: "var(--yellow)", border: "1px solid rgba(246,240,225,0.35)", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600, marginLeft: 12 }}>
                     {day.places.length} {t("itinerary.stops")}
                   </span>
                 </div>

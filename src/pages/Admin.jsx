@@ -340,17 +340,16 @@ function AdminContent() {
   const [pendingEvents, setPendingEvents] = useState(null);
   const [contributions, setContributions] = useState(null);
   const [suggestions, setSuggestions] = useState(null);
-  const [balneability, setBalneability] = useState(null);
+
   const [users, setUsers] = useState(null);
   const [contentType, setContentType] = useState("locals");
   const [error, setError] = useState(null);
   const load = useCallback(async () => {
     try {
-      const [statsResult, pendingResult, suggestionsResult, balneabilityResult, usersResult, pendingEventsResult, contributionsResult] = await Promise.all([
+      const [statsResult, pendingResult, suggestionsResult, usersResult, pendingEventsResult, contributionsResult] = await Promise.all([
         api.get("/admin/stats"),
         api.get("/admin/itineraries/pending"),
         api.get("/admin/suggestions?status=PENDING"),
-        api.get("/admin/balneabilidade"),
         api.get("/admin/users"),
         api.get("/admin/events/pending"),
         api.get("/admin/contributions/pending")
@@ -364,7 +363,7 @@ function AdminContent() {
         ...contributionsResult.accommodations.map((item) => ({ ...item, type: "accommodation", typeLabel: item.category, meta: [item.address, item.priceRange, item.contactPhone] }))
       ].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)));
       setSuggestions(suggestionsResult.suggestions);
-      setBalneability(balneabilityResult);
+
       setUsers(usersResult.users);
     } catch (err) {
       setError(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel carregar o painel.");
@@ -437,16 +436,6 @@ function AdminContent() {
       toast.error(err instanceof Error ? err.message : "N\xE3o foi poss\xEDvel analisar.");
     }
   }
-  async function syncBalneability() {
-    try {
-      await api.post("/admin/balneabilidade/sync");
-      toast.success("Balneabilidade sincronizada.");
-      await load();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Integra\xE7\xE3o indispon\xEDvel.");
-      await load();
-    }
-  }
   async function updateUser(id, patch) {
     try {
       await api.patch(`/users/${id}`, patch);
@@ -472,7 +461,7 @@ function AdminContent() {
     ["eventos", `Eventos${stats?.pendingEvents ? ` (${stats.pendingEvents})` : ""}`],
     ["colaboracoes", `Colaborações${stats?.pendingContributions ? ` (${stats.pendingContributions})` : ""}`],
     ["sugestoes", `Sugest\xF5es${stats?.pendingSuggestions ? ` (${stats.pendingSuggestions})` : ""}`],
-    ["balneabilidade", "Balneabilidade"],
+
     ["conteudos", "Conte\xFAdos"],
     ["usuarios", "Usu\xE1rios"]
   ].map(([value, label]) => <button key={value} type="button" className={`tab ${tab === value ? "is-active" : ""}`} onClick={() => setTab(value)}>
@@ -648,48 +637,6 @@ function AdminContent() {
                   </button>
                 </div>
               </div>)}
-          </div>}
-
-        {tab === "balneabilidade" && <div>
-            {!balneability ? <Loader /> : null}
-            {balneability ? <div className="admin-panel">
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
-                  <div>
-                    <h2 style={{ marginBottom: 6 }}>Integração de balneabilidade</h2>
-                    <p className="muted" style={{ marginBottom: 4 }}>
-                      Fonte: {balneability.source} · última medição conhecida: {formatDate(balneability.lastUpdated)} · status:{" "}
-                      <strong>{balneability.available ? "atualizado" : "indispon\xEDvel"}</strong>
-                    </p>
-                    {!balneability.integrationConfigured ? <p className="muted">API não configurada (BALNEABILITY_API_URL). Os dados abaixo são históricos.</p> : null}
-                    {balneability.lastError ? <p className="form-error">{balneability.lastError}</p> : null}
-                  </div>
-                  <button type="button" className="btn btn--navy btn--sm" onClick={syncBalneability}>
-                    Sincronizar agora
-                  </button>
-                </div>
-                <div className="table-wrap" style={{ marginTop: 18 }}>
-                  <table className="data">
-                    <thead>
-                      <tr>
-                        <th>Ponto</th>
-                        <th>Status</th>
-                        <th>Medição</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {balneability.beaches.map((beach) => <tr key={beach.beachName}>
-                          <td>{beach.beachName}</td>
-                          <td>
-                            <span className={`badge ${beach.status === "PROPRIA" ? "badge--green" : beach.status === "IMPROPRIA" ? "badge--red" : "badge--yellow"}`}>
-                              {beach.status}
-                            </span>
-                          </td>
-                          <td>{formatDate(beach.measuredAt)}</td>
-                        </tr>)}
-                    </tbody>
-                  </table>
-                </div>
-              </div> : null}
           </div>}
 
         {tab === "conteudos" && <div>
