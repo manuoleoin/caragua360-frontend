@@ -1018,7 +1018,7 @@ p {
 
 .info-row strong {
   font-weight: 700;
-  color: var(--yellow);
+  color: var(--navy-soft);
   min-width: 95px;
   display: inline-block;
 }

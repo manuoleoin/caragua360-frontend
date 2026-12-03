@@ -10,7 +10,7 @@ function Preservacao() {
   }, []);
   return <div>
       <section className="preserve-hero">
-        <img src="/images/preservaçao.jpeg" alt={t("preservation.title")} />
+        <img src="/images/fundo-preservacao.jpg" alt={t("preservation.title")} />
         <div className="preserve-content">
           <h1>{t("preservation.title")}</h1>
           <p className="subtitle">{t("preservation.subtitle")}</p>
