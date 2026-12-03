@@ -73,7 +73,7 @@ function Roteiros() {
                 {FIXED_ITINERARY.description}
               </p>
               <div className="tile-footer" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(10,38,71,0.1)" }}>
-                <span className="tile-kicker" style={{ color: "var(--navy)", fontWeight: 600, fontSize: 12 }}>★ {FIXED_ITINERARY.rating}</span>
+                <span className="tile-kicker" style={{ color: "var(--yellow-strong)", fontWeight: 600, fontSize: 12 }}>★ {FIXED_ITINERARY.rating}</span>
                 <span className="tile-kicker" style={{ color: "var(--navy)", fontWeight: 600, fontSize: 12 }}>♥ {FIXED_ITINERARY.likesCount}</span>
               </div>
               {FIXED_ITINERARY.startDate ? <span className="itinerary-author" style={{ color: "var(--muted)", fontSize: 11, display: "block", marginTop: 8 }}>

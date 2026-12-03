@@ -55,15 +55,15 @@ function ReviewSection({ target, reviews, onChanged }) {
   }
   const showForm = user && (!own || editing);
   return <div>
-      {reviews.length === 0 ? <p className="muted" style={{ color: "var(--navy)" }}>Ainda não há avaliações. Seja o primeiro a avaliar.</p> : null}
+      {reviews.length === 0 ? <p className="muted" style={{ color: "rgba(246,240,225,0.8)" }}>Ainda não há avaliações. Seja o primeiro a avaliar.</p> : null}
       <div className="review-list">
         {reviews.map((review) => <article key={review.id} className="review-item">
             <div className="review-head">
               <Avatar name={review.user.fullName} photo={review.user.photoUrl} />
               <div>
                 <div className="review-name">{review.user.fullName}</div>
-                <div className="review-date" style={{ color: "var(--navy)", fontWeight: 600 }}>
-                  {formatDate(review.createdAt)} · <Stars value={review.rating} size={13} style={{ color: "var(--navy)" }} />
+                <div className="review-date" style={{ color: "rgba(246,240,225,0.8)", fontWeight: 600 }}>
+                  {formatDate(review.createdAt)} · <Stars value={review.rating} size={13} style={{ color: "rgba(246,240,225,0.9)" }} />
                 </div>
               </div>
               {review.userId === user?.id ? <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
@@ -75,7 +75,7 @@ function ReviewSection({ target, reviews, onChanged }) {
                   </button>
                 </div> : null}
             </div>
-            {review.comment ? <p className="review-text" style={{ color: "var(--navy)" }}>{review.comment}</p> : null}
+            {review.comment ? <p className="review-text" style={{ color: "rgba(246,240,225,0.95)" }}>{review.comment}</p> : null}
           </article>)}
       </div>
 
@@ -88,7 +88,7 @@ function ReviewSection({ target, reviews, onChanged }) {
 
       {showForm ? <form className="inline-form" onSubmit={submit}>
           <div className="field">
-            <label style={{ color: "var(--navy)", fontWeight: 600 }}>Sua nota</label>
+            <label style={{ color: "rgba(246,240,225,0.95)", fontWeight: 600 }}>Sua nota</label>
             <div className="star-picker">
               {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" className={value <= rating ? "is-on" : ""} onClick={() => setRating(value)} aria-label={`${value} estrelas`}>
                   ★
