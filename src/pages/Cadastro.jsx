@@ -96,7 +96,7 @@ function Cadastro() {
           </button>
         </form>
         <p className="auth-alt">
-          {t("auth.backLogin")} <Link href="/login">{t("auth.login")}</Link>
+          {t("auth.backLogin")} <Link href="/login">Entrar</Link>
         </p>
       </div>
     </div>
