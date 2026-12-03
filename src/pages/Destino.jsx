@@ -11,25 +11,6 @@ const CATEGORY_LABEL = {
   TRILHA: "destiny.category.trail",
   CACHOEIRA: "destiny.category.waterfall"
 };
-function BalneabilityBadge({ local }) {
-  const { t } = useTranslation();
-  const record = local.balneability;
-  if (!record || record.status === "NAO_AVALIADA") {
-    return <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
-        <span className="badge badge--blue">{t("destiny.balneability.unavailable")}</span>
-        <span style={{ fontFamily: "var(--font-ui)", fontSize: 11.5, color: "rgba(246,240,225,0.65)" }}>
-          {t("destiny.balneability.none")}
-        </span>
-      </div>;
-  }
-  const label = record.status === "PROPRIA" ? t("destiny.balneability.proper") : t("destiny.balneability.improper");
-  return <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
-      <span className={`badge ${record.status === "PROPRIA" ? "badge--green" : "badge--red"}`}>{label}</span>
-      <span style={{ fontFamily: "var(--font-ui)", fontSize: 11.5, color: "rgba(246,240,225,0.65)" }}>
-        {t("destiny.balneability.source", { source: record.source, date: formatDate(record.measuredAt) })}
-      </span>
-    </div>;
-}
 function DestinoContent({ id }) {
   const { t } = useTranslation();
   const [local, setLocal] = useState(null);
@@ -80,9 +61,8 @@ function DestinoContent({ id }) {
       </div>;
   }
   if (!local) return <Loader label={t("ui.loading")} />;
-  const photos = local.photos.length > 0 ? local.photos : [{ url: "/images/cat-praias.jpg" }];
+  const photos = local.photos.length > 0 ? local.photos : [{ url: "/images/destino-tamandua.jpg" }];
   const mainPhoto = photos[Math.min(photoIndex, photos.length - 1)]?.url;
-  const mapUrl = local.latitude && local.longitude ? `https://www.openstreetmap.org/?mlat=${local.latitude}&mlon=${local.longitude}#map=16/${local.latitude}/${local.longitude}` : null;
   return <div className="detail-page">
       <div className="container">
         <Link href="/explore" className="link-arrow" style={{ marginBottom: 26, display: "inline-flex" }}>
@@ -110,8 +90,6 @@ function DestinoContent({ id }) {
                 {local.reviewsCount} {t("destiny.reviews")}
               </span>
             </div>
-            <BalneabilityBadge local={local} />
-
             <div className="info-list">
               {local.access ? <div className="info-row"><strong>{t("destiny.access")}:</strong> {local.access}</div> : null}
               {local.capacity ? <div className="info-row"><strong>{t("destiny.capacity")}:</strong> {local.capacity}</div> : null}
@@ -126,9 +104,6 @@ function DestinoContent({ id }) {
               <button type="button" className={`favorite-btn ${local.isFavorite || favoriteId ? "is-active" : ""}`} onClick={toggleFavorite}>
                 ♥ {local.isFavorite || favoriteId ? t("destiny.favorited") : t("destiny.favorite")}
               </button>
-              {mapUrl ? <a href={mapUrl} target="_blank" rel="noreferrer" className="btn btn--outline btn--sm">
-                  {t("destiny.map")}
-                </a> : null}
             </div>
           </div>
         </div>

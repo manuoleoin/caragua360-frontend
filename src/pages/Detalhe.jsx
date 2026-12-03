@@ -56,7 +56,7 @@ function DetalheContent({ tipo, id }) {
       </div>;
   }
   if (!data) return <Loader />;
-  const photos = data.photos.length > 0 ? data.photos : [{ url: "/images/cat-comer.jpg" }];
+  const photos = data.photos.length > 0 ? data.photos : [{ url: "/images/destino-tamandua.jpg" }];
   const isFavorite = Boolean(data.isFavorite) || Boolean(favoriteId);
   return <div className="detail-page">
       <div className="container">
