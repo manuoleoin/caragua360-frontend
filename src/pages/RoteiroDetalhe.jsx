@@ -179,7 +179,6 @@ function RoteiroDetalhe() {
         <img src={itinerary.coverPhoto ?? itinerary.coverPhotoUrl ?? "/images/destino-tamandua.jpg"} alt={itinerary.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(7,29,55,0.35), rgba(7,29,55,0.75))" }} />
         <div className="banner-content" style={{ maxWidth: 1e3, position: "relative", zIndex: 2, padding: "40px 20px" }}>
-          <p className="eyebrow" style={{ color: "rgba(246,240,225,0.7)", fontWeight: 600, fontSize: 13, marginBottom: 10 }}>{t("itinerary.day", { n: itinerary.daysCount })}</p>
           <h2 style={{ fontSize: "clamp(44px, 7vw, 92px)", marginBottom: 16, color: "var(--cream)", fontFamily: "var(--font-serif)" }}>{itinerary.title}</h2>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
             <Avatar name={itinerary.user.fullName} photo={itinerary.user.photoUrl} size={38} />
@@ -218,7 +217,7 @@ function RoteiroDetalhe() {
             </div>
             <div className="builder-card" style={{ background: "rgba(10,38,71,0.04)", border: "1px solid rgba(10,38,71,0.1)", borderRadius: 18, padding: 22, marginBottom: 0 }}>
               <h2 style={{ fontSize: 24, color: "var(--navy-deep)", fontFamily: "var(--font-display)", margin: "0 0 14px 0" }}>{t("itinerary.duration")}</h2>
-              <div className="info-list" style={{ borderTop: 0 }}>
+              <div className="info-list itinerary-info" style={{ borderTop: 0 }}>
                 <div className="info-row" style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", color: "var(--navy)", fontSize: 15 }}>
                   <strong>{t("itinerary.duration")}:</strong> <span>{itinerary.daysCount} dia(s)</span>
                 </div>
@@ -285,7 +284,7 @@ function RoteiroDetalhe() {
 
           <div className="builder-card" style={{ background: "var(--cream)", border: "1px solid rgba(10,38,71,0.1)", borderRadius: 22, marginTop: 30, padding: 26 }}>
             <h2 style={{ fontSize: 26, color: "var(--navy-deep)", fontFamily: "var(--font-display)", margin: "0 0 16px 0" }}>{t("itinerary.reviewsSection")}</h2>
-            <ReviewSection target={{ itineraryId: itinerary.id }} reviews={itinerary.reviews} onChanged={() => {}} />
+            <ReviewSection target={{ itineraryId: itinerary.id }} reviews={itinerary.reviews} onChanged={() => {}} textColor="var(--navy-deep)" />
           </div>
         </div>
       </section>

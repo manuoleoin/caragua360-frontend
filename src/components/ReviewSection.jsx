@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { api, formatDate } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, Stars } from "./ui-bits";
-function ReviewSection({ target, reviews, onChanged }) {
+function ReviewSection({ target, reviews, onChanged, textColor }) {
   const { user } = useAuth();
   const own = reviews.find((review) => review.userId === user?.id);
   const [rating, setRating] = useState(0);
@@ -55,7 +55,7 @@ function ReviewSection({ target, reviews, onChanged }) {
   }
   const showForm = user && (!own || editing);
   return <div>
-      {reviews.length === 0 ? <p className="muted" style={{ color: "rgba(246,240,225,0.8)" }}>Ainda não há avaliações. Seja o primeiro a avaliar.</p> : null}
+      {reviews.length === 0 ? <p className="muted" style={{ color: textColor ?? "rgba(246,240,225,0.8)" }}>Ainda não há avaliações. Seja o primeiro a avaliar.</p> : null}
       <div className="review-list">
         {reviews.map((review) => <article key={review.id} className="review-item">
             <div className="review-head">
@@ -88,7 +88,7 @@ function ReviewSection({ target, reviews, onChanged }) {
 
       {showForm ? <form className="inline-form" onSubmit={submit}>
           <div className="field">
-            <label style={{ color: "rgba(246,240,225,0.95)", fontWeight: 600 }}>Sua nota</label>
+            <label style={{ color: textColor ?? "rgba(246,240,225,0.95)", fontWeight: 600 }}>Sua nota</label>
             <div className="star-picker">
               {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" className={value <= rating ? "is-on" : ""} onClick={() => setRating(value)} aria-label={`${value} estrelas`}>
                   ★

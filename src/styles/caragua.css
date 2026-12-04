@@ -1023,6 +1023,11 @@ p {
   display: inline-block;
 }
 
+/* Rótulos do card de informações do roteiro (fundo claro): escuros para legibilidade */
+.itinerary-info .info-row strong {
+  color: var(--navy-deep);
+}
+
 .detail-actions {
   margin-top: 22px;
   display: flex;
