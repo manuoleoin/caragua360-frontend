@@ -135,7 +135,7 @@ function Home() {
             {surprising ? t("home.surpriseSearching") : t("home.surpriseBtn")}
           </button>
         </div>
-        <span className="caption">{t("home.photoCreditBanner")}</span>
+        <span className="caption">Foto: Praia da Cocanha</span>
       </section>
 
       <section className="section section--navy">
